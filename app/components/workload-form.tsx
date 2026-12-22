@@ -9,17 +9,24 @@ import {
   workloadFormSchema,
   type WorkloadDraft,
 } from "@/lib/workload-schema";
+import { MODEL_CATALOG, type QualityRequirement, type TaskType } from "@/lib/models";
+import { totalCosts, type MultiLineCostResult } from "@/lib/cost-engine";
 
 const storageKey = "tokentrim-workloads";
 
-const modelOptions: Record<string, readonly string[]> = {
-  OpenAI: ["GPT-4o", "GPT-4o mini"],
-  Anthropic: ["Claude 3.7 Sonnet", "Claude 3.5 Haiku"],
-  Google: ["Gemini 2.5 Pro", "Gemini 2.5 Flash"],
-  Meta: ["Llama 3.3 70B", "Llama 3.1 8B"],
-  Mistral: ["Mistral Large", "Mistral Small"],
-  Cohere: ["Command R+", "Command R"],
-  Other: ["Other model"],
+const taskLabels: Record<string, string> = {
+  chat: "Chat",
+  classification: "Classification / extraction",
+  summarisation: "Summarisation",
+  code: "Code generation",
+  rag: "RAG / Q&A",
+  agentic: "Agentic / multi-step",
+};
+
+const qualityLabels: Record<string, string> = {
+  frontier: "Must stay frontier",
+  "good-enough": "Good enough is fine",
+  cheapest: "Cheapest that works",
 };
 
 const fieldClassName =
@@ -42,6 +49,15 @@ function createWorkload(): WorkloadDraft {
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Unknown browser storage error";
+}
+
+function formatMoney(value: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
 }
 
 function parseWorkloadSnapshot(snapshot: string | null) {
@@ -77,6 +93,7 @@ export default function WorkloadForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [persistenceError, setPersistenceError] = useState("");
+  const [totals, setTotals] = useState<MultiLineCostResult | null>(null);
 
   /* eslint-disable react-hooks/set-state-in-effect -- Load browser-only draft before persisting React state. */
   useEffect(() => {
@@ -133,6 +150,7 @@ export default function WorkloadForm() {
       return next;
     });
     setHasSubmitted(false);
+    setTotals(null);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -161,6 +179,17 @@ export default function WorkloadForm() {
 
     setErrors({});
     setHasSubmitted(true);
+    const costLines = result.data.workloads.map((workload) => ({
+      modelId: workload.model,
+      requestsPerMonth: workload.requestsPerMonth,
+      avgInputTokens: workload.averageInputTokens,
+      avgOutputTokens: workload.averageOutputTokens,
+      taskType: workload.taskType as TaskType,
+      qualityRequirement: workload.qualityRequirement as QualityRequirement,
+      repeatedPrefixShare: workload.repeatedPrefixShare / 100,
+      batchableShare: workload.batchableShare / 100,
+    }));
+    setTotals(totalCosts(costLines));
   }
 
   function errorFor(index: number, field: keyof WorkloadDraft) {
@@ -185,9 +214,6 @@ export default function WorkloadForm() {
 
       <div className="workload-list">
         {workloads.map((workload, index) => {
-          const modelChoices =
-            modelOptions[workload.provider] ?? modelOptions.Other;
-
           return (
             <fieldset className="workload-card" key={index}>
               <legend className="workload-card-heading">
@@ -205,6 +231,7 @@ export default function WorkloadForm() {
                     );
                     setErrors({});
                     setHasSubmitted(false);
+                    setTotals(null);
                   }}
                   type="button"
                 >
@@ -262,17 +289,43 @@ export default function WorkloadForm() {
                     aria-invalid={Boolean(errorFor(index, "model"))}
                     className={fieldClassName}
                     id={`model-${index}`}
-                    onChange={(event) =>
-                      updateWorkload(index, "model", event.target.value)
-                    }
+                    onChange={(event) => {
+                      const model = MODEL_CATALOG.find(
+                        (candidate) => candidate.id === event.target.value,
+                      );
+                      const nextWorkloads = workloads.map((item, itemIndex) =>
+                        itemIndex === index
+                          ? {
+                              ...item,
+                              model: event.target.value,
+                              provider: model?.provider ?? item.provider,
+                            }
+                          : item,
+                      );
+                      setWorkloads(nextWorkloads);
+                      setErrors((current) => {
+                        const next = { ...current };
+                        delete next[`${index}.model`];
+                        delete next[`${index}.provider`];
+                        return next;
+                      });
+                      setHasSubmitted(false);
+                      setTotals(null);
+                    }}
                     required
                     value={workload.model}
                   >
-                    <option value="">Choose a model — TODO: Day 2 catalog</option>
-                    {modelChoices.map((model) => (
-                      <option key={model} value={model}>
-                        {model} — TODO: verify Day 2 catalog
-                      </option>
+                    <option value="">Choose a model</option>
+                    {providers.map((provider) => (
+                      <optgroup key={provider} label={provider}>
+                        {MODEL_CATALOG.filter(
+                          (model) => model.provider === provider,
+                        ).map((model) => (
+                          <option key={model.id} value={model.id}>
+                            {model.displayName}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                   {errorFor(index, "model") && (
@@ -424,7 +477,7 @@ export default function WorkloadForm() {
                     <option value="">Choose a task type</option>
                     {taskTypes.map((taskType) => (
                       <option key={taskType} value={taskType}>
-                        {taskType}
+                        {taskLabels[taskType]}
                       </option>
                     ))}
                   </select>
@@ -466,7 +519,7 @@ export default function WorkloadForm() {
                     <option value="">Choose a requirement</option>
                     {qualityRequirements.map((requirement) => (
                       <option key={requirement} value={requirement}>
-                        {requirement}
+                        {qualityLabels[requirement]}
                       </option>
                     ))}
                   </select>
@@ -572,6 +625,7 @@ export default function WorkloadForm() {
             setWorkloads([...workloads, createWorkload()]);
             setErrors({});
             setHasSubmitted(false);
+            setTotals(null);
           }}
           type="button"
         >
@@ -581,25 +635,26 @@ export default function WorkloadForm() {
           Preview my workload <span aria-hidden="true">→</span>
         </button>
       </div>
-      <p className="form-footnote">
-        Model choices are placeholders marked TODO. This preview will not
-        calculate prices or savings until the Day 2 pricing engine is added.
-      </p>
-
-      {hasSubmitted && (
+      {hasSubmitted && totals && (
         <section
           aria-live="polite"
           aria-labelledby="preview-heading"
           className="preview-card"
         >
-          <p className="eyebrow">Day 1 preview</p>
-          <h3 id="preview-heading">Your workload profile is ready</h3>
-          <p>
-            {workloads.length} workload
-            {workloads.length === 1 ? "" : "s"} passed validation. Cost
-            comparisons and savings estimates are coming with the Day 2 pricing
-            engine.
-          </p>
+          <p className="eyebrow">Cost preview</p>
+          <h3 id="preview-heading">Monthly estimate</h3>
+          <dl>
+            <div><dt>Current monthly cost</dt><dd>{formatMoney(totals.currentMonthlyCost)}</dd></div>
+            <div><dt>Optimised monthly cost</dt><dd>{formatMoney(totals.organicOptimisedMonthlyCost)}</dd></div>
+            <div><dt>Monthly saving</dt><dd>{formatMoney(totals.headlineMonthlySaving)}</dd></div>
+            <div><dt>Annual saving</dt><dd>{formatMoney(totals.annualHeadlineSaving)}</dd></div>
+          </dl>
+          <p>With Meterline committed capacity (20% off): {formatMoney(totals.withMeterlineMonthlyCost)}/month</p>
+          {workloads.some((workload) =>
+            MODEL_CATALOG.find((model) => model.id === workload.model)?.provider === "DeepSeek",
+          ) && (
+            <p>DeepSeek peak hours cost 2x the off-peak prices used here.</p>
+          )}
         </section>
       )}
     </form>

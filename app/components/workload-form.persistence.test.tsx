@@ -6,12 +6,12 @@ import { workloadDraftFormSchema } from "@/lib/workload-schema";
 const storageKey = "tokentrim-workloads";
 const savedWorkload = {
   provider: "Anthropic",
-  model: "Claude 3.7 Sonnet",
+  model: "claude-fable-5-2",
   requestsPerMonth: "50000",
   averageInputTokens: "1200",
   averageOutputTokens: "400",
-  taskType: "Chat",
-  qualityRequirement: "Good enough is fine",
+  taskType: "chat",
+  qualityRequirement: "good-enough",
   repeatedPrefixShare: "25",
   batchableShare: "40",
 };
@@ -66,7 +66,7 @@ describe("workload form persistence", () => {
     );
     expect(screen.getByLabelText(/Model/)).toHaveProperty(
       "value",
-      "Claude 3.7 Sonnet",
+      "claude-fable-5-2",
     );
     expect(setItem).toHaveBeenCalledTimes(1);
     expect(setItem).toHaveBeenLastCalledWith(storageKey, savedValue);

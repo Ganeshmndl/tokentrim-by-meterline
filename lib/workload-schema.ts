@@ -4,25 +4,24 @@ export const providers = [
   "OpenAI",
   "Anthropic",
   "Google",
-  "Meta",
   "Mistral",
-  "Cohere",
-  "Other",
+  "DeepSeek",
+  "Together",
 ] as const;
 
 export const taskTypes = [
-  "Chat",
-  "Classification / extraction",
-  "Summarisation",
-  "Code generation",
-  "RAG / Q&A",
-  "Agentic / multi-step",
+  "chat",
+  "classification",
+  "summarisation",
+  "code",
+  "rag",
+  "agentic",
 ] as const;
 
 export const qualityRequirements = [
-  "Must stay frontier",
-  "Good enough is fine",
-  "Cheapest that works",
+  "frontier",
+  "good-enough",
+  "cheapest",
 ] as const;
 
 export const workloadDraftLineSchema = z.object({
@@ -43,18 +42,18 @@ export const workloadDraftFormSchema = z.object({
 
 function integerField(minimum: number, label: string) {
   return z.preprocess(
-    (value: unknown) => (value === "" ? Number.NaN : value),
+    (value: unknown) => (value === "" ? undefined : value),
     z.coerce
-      .number()
+      .number({ error: `Enter ${label.toLowerCase()}.` })
       .int(`${label} must be a whole number.`)
       .min(minimum, `${label} must be at least ${minimum}.`),
   );
 }
 
 const shareField = z.preprocess(
-  (value: unknown) => (value === "" ? Number.NaN : value),
+  (value: unknown) => (value === "" ? undefined : value),
   z.coerce
-    .number()
+    .number({ error: "Enter a whole-number percentage." })
     .int("Enter a whole-number percentage.")
     .min(0, "Share must be between 0 and 100.")
     .max(100, "Share must be between 0 and 100."),
