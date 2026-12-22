@@ -8,8 +8,8 @@
 
 ## Day 2 — 2026-12-22
 
-**Hours worked:** TODO (I will fill honestly)
-**Shipped today:** Added the 17-model verified catalog, deterministic model/routing/caching/batching cost engine, Vitest coverage, real provider-grouped workload model choices, friendly validation, live cost preview, pricing source documentation, and model tier documentation.
-**Learned:** Routing and caching must be calculated on each model segment; the no-double-count identity depends on preserving full precision until cents are only used for display.
-**Stuck on:** None reported.
-**Tomorrow:** results page, shareable URL + OG image, deploy to Vercel.
+**Hours worked:** 2
+**Shipped today:** Verified 17-model pricing catalog on official provider pages (checked 2026-12-22), deterministic cost engine (downgrade vs routing, per-segment caching, batch, Meterline 20% separate line), Vitest coverage including no-double-count identity, real provider-grouped models in form, friendly validation messages, live cost preview verified by hand ($1,280.00 -> $15.71 sample), PRICING_SOURCES.md and MODEL_TIERS.md with honest gaps (DeepSeek only 2 models, Groq Llama Contact Sales so open-weight via Together).
+**Learned:** Routing and caching must be calculated per model segment; full precision until display rounding keeps the attribution identity exact. AI research output must be checked against official pages before use.
+**Stuck on:** Copilot's own pricing research was a generation outdated (GPT-5.5, Opus 5.5, Gemini unverified) and was rejected; used manually verified official-page data instead. CI went red once because an updated test file was left uncommitted; fixed by committing it.
+**Tomorrow:** Results page, shareable URL + OG image, deploy to Vercel.
