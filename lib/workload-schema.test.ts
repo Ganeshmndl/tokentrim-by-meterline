@@ -6,12 +6,12 @@ import {
 
 const validWorkload = {
   provider: "OpenAI",
-  model: "GPT-4o",
+  model: "gpt-6.3-astra",
   requestsPerMonth: "50000",
   averageInputTokens: "1200",
   averageOutputTokens: "400",
-  taskType: "Chat",
-  qualityRequirement: "Good enough is fine",
+  taskType: "chat",
+  qualityRequirement: "good-enough",
   repeatedPrefixShare: "0",
   batchableShare: "100",
 };
