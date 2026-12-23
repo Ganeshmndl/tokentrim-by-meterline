@@ -38,7 +38,7 @@ npm run build
 
 Import the repository in Vercel. Add `NEXT_PUBLIC_APP_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in Project Settings > Environment Variables. Set `NEXT_PUBLIC_APP_URL` to the deployed HTTPS origin after it is known. Use the default Next.js build settings.
 
-**Deployed URL:** TODO
+**Deployed URL:** [https://tokentrim-by-meterline-gamma.vercel.app](https://tokentrim-by-meterline-gamma.vercel.app)
 
 ## Decisions
 
