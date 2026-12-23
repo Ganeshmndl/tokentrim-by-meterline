@@ -34,6 +34,31 @@ export default async function Image({
     }
   }
 
+  if (!result) {
+    return new ImageResponse(
+      (
+        <div
+          style={{
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 70,
+            background: "#f7f4ed",
+            color: "#172b28",
+            fontFamily: "Arial",
+          }}
+        >
+          <div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>
+            TokenTrim by Meterline
+          </div>
+        </div>
+      ),
+      size,
+    );
+  }
+
   return new ImageResponse(
     (
       <div
@@ -42,7 +67,7 @@ export default async function Image({
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
+          justifyContent: "space-between",
           padding: 70,
           background: "#f7f4ed",
           color: "#172b28",
@@ -50,22 +75,13 @@ export default async function Image({
         }}
       >
         <div style={{ fontSize: 34, fontWeight: 700 }}>TokenTrim by Meterline</div>
-        {result ? (
-          <>
-            <div style={{ fontSize: 68, fontWeight: 800, color: "#126b57", marginTop: 40 }}>
-              {formatMoney(result.headlineMonthlySaving)} / month
-            </div>
-            <div style={{ fontSize: 40, marginTop: 30 }}>
-              {formatMoney(result.currentMonthlyCost)} monthly to {formatMoney(result.organicOptimisedMonthlyCost)} optimised
-            </div>
-          </>
-        ) : (
-          <div style={{ fontSize: 52, fontWeight: 800, marginTop: 60 }}>
-            TokenTrim cost report
+        <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
+          <div style={{ display: "flex", width: "100%", fontSize: 68, fontWeight: 800, color: "#126b57", marginTop: 40 }}>
+            {`${formatMoney(result.headlineMonthlySaving)} / month`}
           </div>
-        )}
-        <div style={{ fontSize: 28, marginTop: 30 }}>
-          {result ? "Monthly or annual savings estimate" : "Report unavailable"}
+          <div style={{ display: "flex", width: "100%", fontSize: 40, marginTop: 30 }}>
+            {`${formatMoney(result.currentMonthlyCost)} monthly to ${formatMoney(result.organicOptimisedMonthlyCost)} optimised`}
+          </div>
         </div>
       </div>
     ),

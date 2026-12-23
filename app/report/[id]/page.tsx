@@ -28,6 +28,9 @@ export async function generateMetadata({
   const base = process.env.NEXT_PUBLIC_APP_URL
     ? new URL(process.env.NEXT_PUBLIC_APP_URL)
     : undefined;
+  const imageUrl = base
+    ? new URL(`/report/${encodeURIComponent(id)}/opengraph-image`, base).toString()
+    : `/report/${encodeURIComponent(id)}/opengraph-image`;
 
   if (!report) {
     return {
@@ -46,12 +49,13 @@ export async function generateMetadata({
       title: "TokenTrim by Meterline",
       description: `Current ${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(result.currentMonthlyCost)} / month -> optimised ${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(result.organicOptimisedMonthlyCost)} / month.`,
       type: "website",
-      images: ["/report/" + id + "/opengraph-image"],
+      images: [imageUrl],
     },
     twitter: {
       card: "summary_large_image",
       title: "TokenTrim by Meterline",
       description: `Monthly savings ${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(result.headlineMonthlySaving)}.`,
+      images: [imageUrl],
     },
   };
 }
