@@ -633,3 +633,283 @@ summary {
     transition-duration: 0.01ms !important;
   }
 }
+
+.form-actions {
+  flex-wrap: wrap;
+}
+
+.create-report-button {
+  width: 100%;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.report-page {
+  min-height: 100vh;
+}
+
+.report-header,
+.report-shell,
+.report-not-found {
+  margin: 0 auto;
+  max-width: 1160px;
+  width: 100%;
+}
+
+.report-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  min-height: 76px;
+  padding: 1rem 1.25rem;
+}
+
+.report-shell {
+  padding: 2.5rem 1.25rem 5rem;
+}
+
+.report-shell h1 {
+  font-size: clamp(2rem, 9vw, 4rem);
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+  margin: 0;
+  max-width: 850px;
+  overflow-wrap: anywhere;
+}
+
+.quality-headline {
+  color: var(--muted);
+  margin: 1.25rem 0 1.5rem;
+  max-width: 760px;
+}
+
+.honest-state {
+  background: #fff5df;
+  border: 1px solid #dac58f;
+  border-radius: 0.75rem;
+  color: #69430d;
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+}
+
+.result-summary {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 2rem;
+}
+
+.result-summary article {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.result-summary span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.result-summary strong {
+  font-size: clamp(1.15rem, 6vw, 2rem);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin-top: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.lever-section,
+.breakdown-section {
+  margin-top: 2.5rem;
+}
+
+.lever-section h2,
+.breakdown-section h2 {
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  margin: 0 0 1.25rem;
+}
+
+.lever-row {
+  margin-bottom: 1.15rem;
+}
+
+.lever-label {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.lever-label strong {
+  flex: 0 0 auto;
+}
+
+.lever-track {
+  background: #dde7e1;
+  border-radius: 999px;
+  height: 1.15rem;
+  overflow: hidden;
+  width: 100%;
+}
+
+.lever-fill {
+  background: var(--green);
+  border-radius: 999px;
+  height: 100%;
+  min-width: 0;
+}
+
+.meterline-card {
+  background: #fff8e9;
+  border: 1px solid #dfc98f;
+  border-radius: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+}
+
+.meterline-prominent {
+  border-width: 2px;
+  box-shadow: 0 12px 30px rgb(166 116 46 / 10%);
+}
+
+.meterline-card strong {
+  display: block;
+  font-size: 1.35rem;
+  margin-top: 0.25rem;
+}
+
+.meterline-label {
+  color: #69430d;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.meterline-card p {
+  margin: 0.75rem 0 0;
+}
+
+.meterline-callout {
+  display: block;
+  font-weight: 800;
+  margin-top: 0.75rem;
+}
+
+.workload-report-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+}
+
+.workload-report-card h3,
+.workload-report-card h4 {
+  margin-top: 0;
+}
+
+.workload-facts {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 1rem 0;
+}
+
+.workload-facts div {
+  min-width: 0;
+}
+
+.workload-facts dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.workload-facts dd {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.recommendation-reason {
+  color: var(--muted);
+}
+
+.model-options {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.model-options li {
+  background: #f3f7f4;
+  border-radius: 0.75rem;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem;
+}
+
+.price-alert {
+  color: var(--muted);
+  margin: 2rem 0 1.25rem;
+}
+
+.report-not-found {
+  padding: 5rem 1.25rem;
+}
+
+@media (min-width: 720px) {
+  .report-header,
+  .report-shell {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .create-report-button {
+    width: auto;
+  }
+
+  .form-actions .button {
+    flex: 1 1 auto;
+  }
+
+  .result-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .workload-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .model-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 380px) {
+  .report-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .result-summary,
+  .workload-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lever-label {
+    align-items: flex-start;
+  }
+}

@@ -25,12 +25,12 @@ const faqs = [
   {
     question: "Is my data stored?",
     answer:
-      "Your draft is saved in this browser on this device so you can pick up where you left off. Day 1 does not send workload data to a server.",
+      "Your draft is saved in this browser on this device. Creating a report stores the validated workload and computed result in Supabase.",
   },
   {
     question: "How accurate is this?",
     answer:
-      "The estimator is being built in stages. Today's form does not calculate costs; model pricing and savings estimates are planned for Day 2.",
+      "The estimator uses a deterministic, verified model catalog and recomputes results on the server. Test the recommended models on your own prompts before switching.",
   },
   {
     question: "Do I need to know my exact token counts?",

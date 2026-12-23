@@ -94,6 +94,8 @@ export default function WorkloadForm() {
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [persistenceError, setPersistenceError] = useState("");
   const [totals, setTotals] = useState<MultiLineCostResult | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [reportError, setReportError] = useState("");
 
   /* eslint-disable react-hooks/set-state-in-effect -- Load browser-only draft before persisting React state. */
   useEffect(() => {
@@ -155,6 +157,7 @@ export default function WorkloadForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setReportError("");
     const result = workloadFormSchema.safeParse({ workloads });
 
     if (!result.success) {
@@ -190,6 +193,48 @@ export default function WorkloadForm() {
       batchableShare: workload.batchableShare / 100,
     }));
     setTotals(totalCosts(costLines));
+  }
+
+  async function handleCreateReport() {
+    if (isCreating) return;
+    setReportError("");
+    const result = workloadFormSchema.safeParse({ workloads });
+
+    if (!result.success) {
+      const nextErrors: Record<string, string> = {};
+      for (const issue of result.error.issues) {
+        const [, index, field] = issue.path;
+        if (typeof index === "number" && typeof field === "string") {
+          nextErrors[`${index}.${field}`] ??= issue.message;
+        }
+      }
+      setErrors(nextErrors);
+      setHasSubmitted(false);
+      return;
+    }
+
+    setErrors({});
+    setIsCreating(true);
+    try {
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workloads: result.data.workloads }),
+      });
+      const body = (await response.json()) as { path?: string; error?: string };
+      if (!response.ok || !body.path) {
+        throw new Error(body.error ?? "We could not create your report.");
+      }
+      window.location.assign(body.path);
+    } catch (error) {
+      setReportError(
+        error instanceof Error
+          ? error.message
+          : "We could not create your report. Please try again.",
+      );
+    } finally {
+      setIsCreating(false);
+    }
   }
 
   function errorFor(index: number, field: keyof WorkloadDraft) {
@@ -632,9 +677,23 @@ export default function WorkloadForm() {
           <span aria-hidden="true">+</span> Add workload
         </button>
         <button className="button button-primary" type="submit">
-          Preview my workload <span aria-hidden="true">→</span>
+          Preview my workload
+        </button>
+        <button
+          className="button button-primary create-report-button"
+          disabled={isCreating}
+          onClick={handleCreateReport}
+          type="button"
+        >
+          {isCreating ? "Creating report..." : "Create shareable report"}
+          {!isCreating && <span aria-hidden="true">→</span>}
         </button>
       </div>
+      {reportError && (
+        <p className="form-error-summary" role="alert">
+          {reportError}
+        </p>
+      )}
       {hasSubmitted && totals && (
         <section
           aria-live="polite"
