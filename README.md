@@ -9,22 +9,42 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). To deploy, import this repository into [Vercel](https://vercel.com/new) and deploy with the default Next.js settings.
+Open [http://localhost:3000](http://localhost:3000).
 
-Run the project checks with `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`.
+## Supabase setup
 
-## Environment variables
+1. Create a Supabase project.
+2. In the Supabase SQL editor, run `supabase/schema.sql`.
+3. Create `.env.local` with the names and values from these required variables:
 
-`NEXT_PUBLIC_APP_URL`
+```text
+NEXT_PUBLIC_APP_URL=
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+```
+
+`SUPABASE_SERVICE_ROLE_KEY` is server-only. All report writes and public reads use the Next.js server and never expose the key to the browser.
+
+## Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+## Vercel deployment
+
+Import the repository in Vercel. Add `NEXT_PUBLIC_APP_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in Project Settings > Environment Variables. Set `NEXT_PUBLIC_APP_URL` to the deployed HTTPS origin after it is known. Use the default Next.js build settings.
+
+**Deployed URL:** TODO
 
 ## Decisions
 
-1. Draft workloads are stored in browser `localStorage` so they survive reloads without a backend; this keeps the Day 1 app private by default but ties the draft to one browser and device.
-2. The form supports multiple workload lines so mixed usage can be described separately; this takes more user input than estimating from a single blended average.
-3. Repeated-prefix and batchable shares are explicit percentages rather than inferred assumptions; this makes the inputs transparent but depends on the user estimating them.
-4. Native form controls are used instead of a UI library to keep the bundle and dependencies small; the trade-off is custom layout and inline validation work.
-5. Model options are clearly marked TODO and the valid form shows no dollar estimates; this avoids implying verified prices or savings before the Day 2 catalog and engine exist.
-
-## Deployment
-
-**Deployed URL:** TODO
+1. Draft workloads remain in browser `localStorage` for persistence across reloads.
+2. Report creation validates and recomputes workloads on the server. Browser totals are never trusted.
+3. Public report data is limited to report IDs, timestamps, validated workloads, and computed results.
+4. Report lead-capture fields remain in the Supabase schema but are not selected or rendered on public pages.
+5. Organic savings use model change, caching, and batch levers. Meterline's optional 20% committed-capacity line is always separate.
+6. Hand-built CSS bars communicate lever values without a chart dependency.
