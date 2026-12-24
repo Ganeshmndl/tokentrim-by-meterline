@@ -11,6 +11,7 @@ import {
 } from "@/lib/workload-schema";
 import { MODEL_CATALOG, type QualityRequirement, type TaskType } from "@/lib/models";
 import { totalCosts, type MultiLineCostResult } from "@/lib/cost-engine";
+import { mapIntakeToDraft } from "@/lib/intake-mapping";
 
 const storageKey = "tokentrim-workloads";
 
@@ -96,6 +97,11 @@ export default function WorkloadForm() {
   const [totals, setTotals] = useState<MultiLineCostResult | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [reportError, setReportError] = useState("");
+  const [intakeText, setIntakeText] = useState("");
+  const [intakeLoading, setIntakeLoading] = useState(false);
+  const [intakeError, setIntakeError] = useState("");
+  const [intakeSuccess, setIntakeSuccess] = useState("");
+  const [inferredFieldsByLine, setInferredFieldsByLine] = useState<string[][]>([]);
 
   /* eslint-disable react-hooks/set-state-in-effect -- Load browser-only draft before persisting React state. */
   useEffect(() => {
@@ -153,6 +159,50 @@ export default function WorkloadForm() {
     });
     setHasSubmitted(false);
     setTotals(null);
+    setInferredFieldsByLine((current) =>
+      current.map((fields, lineIndex) =>
+        lineIndex === index ? fields.filter((name) => name !== field) : fields,
+      ),
+    );
+  }
+
+  async function handleIntake() {
+    if (intakeLoading) return;
+    setIntakeError("");
+    setIntakeSuccess("");
+    if (!intakeText.trim()) {
+      setIntakeError("Describe the workload you want to extract, or use the manual form below.");
+      return;
+    }
+    setIntakeLoading(true);
+    try {
+      const response = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: intakeText }),
+      });
+      const body = (await response.json()) as {
+        workloads?: Parameters<typeof mapIntakeToDraft>[0];
+        error?: string;
+      };
+      if (!response.ok || !body.workloads) {
+        throw new Error(body.error ?? "AI intake is unavailable. Please use the manual form below.");
+      }
+      const mapped = mapIntakeToDraft(body.workloads);
+      setWorkloads(mapped.workloads);
+      setInferredFieldsByLine(mapped.inferredFieldsByLine);
+      setIntakeSuccess("Fields filled. Review and edit them before previewing or creating a report.");
+      setHasSubmitted(false);
+      setTotals(null);
+    } catch (error) {
+      setIntakeError(
+        error instanceof Error
+          ? error.message
+          : "AI intake is unavailable. Please use the manual form below.",
+      );
+    } finally {
+      setIntakeLoading(false);
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -243,6 +293,36 @@ export default function WorkloadForm() {
 
   return (
     <form className="workload-form" noValidate onSubmit={handleSubmit}>
+      <section className="intake-section" aria-labelledby="intake-heading">
+        <h3 id="intake-heading">Describe your workload in plain English</h3>
+        <p className="intake-note">
+          AI only fills fields. It does not calculate or create a report; review every value before continuing.
+        </p>
+        <label className={labelClassName} htmlFor="plain-english-intake">
+          Describe your workload in plain English
+        </label>
+        <textarea
+          className={`${fieldClassName} intake-textarea`}
+          id="plain-english-intake"
+          maxLength={2000}
+          onChange={(event) => setIntakeText(event.target.value)}
+          placeholder="Example only: We use GPT-6.3 Astra for chat, about 50,000 requests a month, 1,200 input tokens and 400 output tokens. Good enough quality is fine."
+          value={intakeText}
+        />
+        <div className="intake-meta">
+          <span>{intakeText.length}/2,000 characters</span>
+          <button
+            className="button button-secondary"
+            disabled={intakeLoading}
+            onClick={handleIntake}
+            type="button"
+          >
+            {intakeLoading ? "Filling the form..." : "Fill the form for me"}
+          </button>
+        </div>
+        {intakeError && <p className="form-error-summary" role="alert">{intakeError}</p>}
+        {intakeSuccess && <p className="intake-success" role="status">{intakeSuccess}</p>}
+      </section>
       <p className="form-intro">
         Fields marked with <span aria-hidden="true">*</span> are required.
       </p>
@@ -264,6 +344,12 @@ export default function WorkloadForm() {
               <legend className="workload-card-heading">
                 Workload {index + 1}
               </legend>
+              {inferredFieldsByLine[index]?.length > 0 && (
+                <p className="inferred-summary" role="status">
+                  <strong>inferred — please check:</strong>{" "}
+                  {inferredFieldsByLine[index].join(", ")}
+                </p>
+              )}
               {workloads.length > 1 && (
                 <button
                   aria-label={`Remove workload ${index + 1}`}
@@ -273,6 +359,9 @@ export default function WorkloadForm() {
                       workloads.filter(
                         (_, workloadIndex) => workloadIndex !== index,
                       ),
+                    );
+                    setInferredFieldsByLine((current) =>
+                      current.filter((_, workloadIndex) => workloadIndex !== index),
                     );
                     setErrors({});
                     setHasSubmitted(false);
@@ -354,6 +443,13 @@ export default function WorkloadForm() {
                         delete next[`${index}.provider`];
                         return next;
                       });
+                      setInferredFieldsByLine((current) =>
+                        current.map((fields, lineIndex) =>
+                          lineIndex === index
+                            ? fields.filter((name) => name !== "model" && name !== "provider")
+                            : fields,
+                        ),
+                      );
                       setHasSubmitted(false);
                       setTotals(null);
                     }}
@@ -668,6 +764,7 @@ export default function WorkloadForm() {
           className="button button-secondary"
           onClick={() => {
             setWorkloads([...workloads, createWorkload()]);
+            setInferredFieldsByLine((current) => [...current, []]);
             setErrors({});
             setHasSubmitted(false);
             setTotals(null);
