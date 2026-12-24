@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { MODEL_CATALOG, type TaskType } from "@/lib/models";
 import type { PublicReport } from "@/lib/reports";
+import { spendBands } from "@/lib/lead-schema";
 
 const taskLabels: Record<TaskType, string> = {
   chat: "Chat",
@@ -29,6 +30,14 @@ function tierLabel(tier: number) {
 
 export default function Results({ report }: { report: PublicReport }) {
   const [copied, setCopied] = useState(false);
+  const [email, setEmail] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [role, setRole] = useState("");
+  const [spendBand, setSpendBand] = useState("Prefer not to say");
+  const [honeypot, setHoneypot] = useState("");
+  const [leadLoading, setLeadLoading] = useState(false);
+  const [leadMessage, setLeadMessage] = useState("");
+  const [leadError, setLeadError] = useState("");
   const snapshot = report.result;
   const totals = snapshot.result;
   const maxLever = Math.max(
@@ -48,6 +57,38 @@ export default function Results({ report }: { report: PublicReport }) {
       setCopied(true);
     } catch {
       setCopied(false);
+    }
+  }
+
+  async function submitLead(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (leadLoading) return;
+    setLeadLoading(true);
+    setLeadError("");
+    setLeadMessage("");
+    try {
+      const response = await fetch(`/api/reports/${encodeURIComponent(report.id)}/lead`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          companyName,
+          role,
+          spendBand,
+          website: honeypot,
+        }),
+      });
+      const body = (await response.json()) as { message?: string; error?: string };
+      if (!response.ok) {
+        throw new Error(body.error ?? "We could not save your details.");
+      }
+      setLeadMessage(body.message ?? "Details saved.");
+    } catch (error) {
+      setLeadError(
+        error instanceof Error ? error.message : "We could not save your details.",
+      );
+    } finally {
+      setLeadLoading(false);
     }
   }
 
@@ -187,6 +228,94 @@ export default function Results({ report }: { report: PublicReport }) {
               </article>
             );
           })}
+        </section>
+
+        <section className="lead-section" aria-labelledby="lead-heading">
+          <h2 id="lead-heading">Email me this report</h2>
+          <p>Lead capture is optional. The report remains fully visible without an email.</p>
+          <form className="lead-form" noValidate onSubmit={submitLead}>
+            <div className="lead-grid">
+              <div className="form-field">
+                <label className="mb-1.5 block text-sm font-semibold text-slate-800" htmlFor="lead-email">
+                  Email <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm"
+                  id="lead-email"
+                  maxLength={254}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                  type="email"
+                  value={email}
+                />
+              </div>
+              <div className="form-field">
+                <label className="mb-1.5 block text-sm font-semibold text-slate-800" htmlFor="lead-company">
+                  Company name
+                </label>
+                <input
+                  className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm"
+                  id="lead-company"
+                  maxLength={120}
+                  onChange={(event) => setCompanyName(event.target.value)}
+                  value={companyName}
+                />
+              </div>
+              <div className="form-field">
+                <label className="mb-1.5 block text-sm font-semibold text-slate-800" htmlFor="lead-role">
+                  Role
+                </label>
+                <input
+                  className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm"
+                  id="lead-role"
+                  maxLength={120}
+                  onChange={(event) => setRole(event.target.value)}
+                  value={role}
+                />
+              </div>
+              <div className="form-field">
+                <label className="mb-1.5 block text-sm font-semibold text-slate-800" htmlFor="lead-spend">
+                  Monthly LLM spend band
+                </label>
+                <select
+                  className="form-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm"
+                  id="lead-spend"
+                  onChange={(event) => setSpendBand(event.target.value)}
+                  value={spendBand}
+                >
+                  {spendBands.map((band) => (
+                    <option key={band} value={band}>{band}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="honeypot" aria-hidden="true">
+              <label htmlFor="lead-website">Leave this field empty</label>
+              <input
+                id="lead-website"
+                onChange={(event) => setHoneypot(event.target.value)}
+                tabIndex={-1}
+                value={honeypot}
+              />
+            </div>
+            <div className="lead-actions">
+              <button className="button button-primary" disabled={leadLoading} type="submit">
+                {leadLoading ? "Saving..." : "Email me this report"}
+              </button>
+              <button
+                className="button button-secondary"
+                onClick={copyLink}
+                type="button"
+              >
+                {copied ? "Report link copied" : "Copy report link"}
+              </button>
+            </div>
+            {leadError && <p className="form-error-summary" role="alert">{leadError}</p>}
+            {leadMessage && <p className="intake-success" role="status">{leadMessage}</p>}
+            <p className="lead-report-link">
+              Your report link: <a href={`/report/${report.id}`}>Open report link</a>
+            </p>
+          </form>
         </section>
 
         <p className="price-alert">Price-drop alerts: coming soon</p>
