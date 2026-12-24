@@ -21,3 +21,11 @@
 **Learned:** Public report snapshots should contain only public workload and computed result data, while lead-capture fields remain excluded from server reads and rendered output. With automatic API access disabled, the schema must explicitly revoke public roles and grant the server role the minimum required table access.
 **Stuck on:** The first Meterline display showed the $3.14 additional saving without clearly stating the resulting $12.57 monthly spend; fixed the wording and verified it locally. Live OG preview still needs verification after Vercel deployment.
 **Tomorrow:** Plain-English AI intake, lead capture, email follow-up, and abuse protection.
+
+## Day 4 — 2026-12-24
+
+**Hours worked:** 1.5
+**Shipped today:** Added plain-English Groq intake using openai/gpt-oss-20b with strict structured output and Zod validation, prefill/review flow with inferred-field markers, per-IP rate limits, a Supabase daily intake counter with a 50-request hard cap, optional private lead capture after public report results, and honest Resend email status with report-link fallback. Verified on localhost: the exact sample filled GPT-6.3 Astra, 50,000 requests, 1,200 input tokens, 400 output tokens, Chat, good-enough quality, 60% repeated prefix, and 20% batchable; lead details saved, email arrived from onboarding@resend.dev, and private lead fields stayed off the refreshed public report. Added PROMPTS.md, focused validation tests, Supabase usage-counter SQL, and Day 4 documentation.
+**Learned:** Structured extraction can fill a draft without becoming cost authority: catalog validation, deterministic cost code, and user review must remain separate. Resend sending-access keys are enough for this app, and test-mode email must be described honestly because onboarding@resend.dev cannot email arbitrary visitors without a verified domain.
+**Stuck on:** Real-visitor email delivery is limited by Resend test mode until a custom domain is verified; a vercel.app subdomain cannot be domain-verified. The app saves the lead, shows the report link, and reports restricted delivery honestly instead of claiming success. Customer conversations are still the biggest open risk.
+**Tomorrow:** Polish responsive and accessibility details, run Lighthouse/mobile checks, finish business documentation, and complete customer conversations.
