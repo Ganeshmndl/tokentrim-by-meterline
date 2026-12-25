@@ -29,3 +29,11 @@
 **Learned:** Structured extraction can fill a draft without becoming cost authority: catalog validation, deterministic cost code, and user review must remain separate. Resend sending-access keys are enough for this app, and test-mode email must be described honestly because onboarding@resend.dev cannot email arbitrary visitors without a verified domain.
 **Stuck on:** Real-visitor email delivery is limited by Resend test mode until a custom domain is verified; a vercel.app subdomain cannot be domain-verified. The app saves the lead, shows the report link, and reports restricted delivery honestly instead of claiming success. Customer conversations are still the biggest open risk.
 **Tomorrow:** Polish responsive and accessibility details, run Lighthouse/mobile checks, finish business documentation, and complete customer conversations.
+
+## Day 5 — 2026-12-25
+
+**Hours worked:** 0.5
+**Shipped today:** Created GTM.md, UNIT_ECONOMICS.md, LANDING_COPY.md, METRICS.md, ARCHITECTURE.md, and TESTS.md; added this Day 5 build-log entry. No application code or tests were changed.
+**Learned:** The real product supports a focused GTM plan, a shareable report loop, private lead capture, and a deterministic cost engine. Verified business documentation should separate actual sample math, assumptions, and [VERIFY] items rather than inventing customer, traffic, or revenue results.
+**Stuck on:** Customer conversations are unconfirmed, and production lead-email delivery remains [VERIFY] until a verified sending domain is added.
+**Tomorrow:** Prepare CUSTOMER_CONVERSATIONS.md from real replies or an honest outreach note, update RETRO.md, gather README screenshots/demo/polish, complete a final deliverables check, and prepare for submission.
